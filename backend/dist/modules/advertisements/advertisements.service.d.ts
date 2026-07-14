@@ -1,0 +1,70 @@
+import type Redis from 'ioredis';
+import { AdPlacement } from '../../../generated/prisma';
+import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
+import { AuditLogService } from '../audit-log/audit-log.service';
+import { AdvertisementsRepository } from './advertisements.repository';
+import { CreateAdvertisementDto } from './dto/create-advertisement.dto';
+import { ListAdvertisementsQueryDto } from './dto/list-advertisements-query.dto';
+import { UpdateAdvertisementDto } from './dto/update-advertisement.dto';
+export declare class AdvertisementsService {
+    private readonly repository;
+    private readonly auditLog;
+    private readonly redis;
+    constructor(repository: AdvertisementsRepository, auditLog: AuditLogService, redis: Redis);
+    create(dto: CreateAdvertisementDto, adminId: string): Promise<{
+        telemetry: import("generated/prisma/runtime/client").JsonValue;
+        id: string;
+        createdAt: Date;
+        isActive: boolean;
+        updatedAt: Date;
+        placementType: import("../../../generated/prisma").$Enums.AdPlacement;
+        assetUrl: string;
+        targetRedirectUrl: string;
+        scheduleStart: Date;
+        scheduleEnd: Date;
+        expiryNotifiedAt: Date | null;
+    }>;
+    update(id: string, dto: UpdateAdvertisementDto, adminId: string): Promise<{
+        telemetry: import("generated/prisma/runtime/client").JsonValue;
+        id: string;
+        createdAt: Date;
+        isActive: boolean;
+        updatedAt: Date;
+        placementType: import("../../../generated/prisma").$Enums.AdPlacement;
+        assetUrl: string;
+        targetRedirectUrl: string;
+        scheduleStart: Date;
+        scheduleEnd: Date;
+        expiryNotifiedAt: Date | null;
+    }>;
+    remove(id: string, adminId: string): Promise<void>;
+    list(query: ListAdvertisementsQueryDto): Promise<PaginatedResult<unknown>>;
+    getById(id: string): Promise<{
+        telemetry: import("generated/prisma/runtime/client").JsonValue;
+        id: string;
+        createdAt: Date;
+        isActive: boolean;
+        updatedAt: Date;
+        placementType: import("../../../generated/prisma").$Enums.AdPlacement;
+        assetUrl: string;
+        targetRedirectUrl: string;
+        scheduleStart: Date;
+        scheduleEnd: Date;
+        expiryNotifiedAt: Date | null;
+    }>;
+    getEligibleForPlacement(placement: AdPlacement, visitorId: string): Promise<{
+        telemetry: import("generated/prisma/runtime/client").JsonValue;
+        id: string;
+        createdAt: Date;
+        isActive: boolean;
+        updatedAt: Date;
+        placementType: import("../../../generated/prisma").$Enums.AdPlacement;
+        assetUrl: string;
+        targetRedirectUrl: string;
+        scheduleStart: Date;
+        scheduleEnd: Date;
+        expiryNotifiedAt: Date | null;
+    }[]>;
+    recordInteraction(id: string, type: 'impression' | 'click'): Promise<void>;
+    private assertValidSchedule;
+}

@@ -1,0 +1,270 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  SUPER_ADMIN
+  NEWS_REPORTER
+}
+
+model User {
+  id                 String  @id @default(uuid())
+  email              String  @unique
+  passwordHash       String  @map("password_hash")
+  role               Role
+  profileData        Json    @default("{}") @map("profile_data")
+  isActive           Boolean @default(true) @map("is_active")
+  mustChangePassword Boolean @default(false) @map("must_change_password")
+
+  failedLoginAttempts Int       @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime? @map("locked_until")
+
+  mfaEnabled Boolean @default(false) @map("mfa_enabled")
+  mfaSecret  String? @map("mfa_secret")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  auditLogs           AuditLog[]
+  articles            Article[]
+  conversation        Conversation?
+  messagesSent        Message[]
+  conversationReads   ConversationRead[]
+  notifications       Notification[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id         String    @id @default(uuid())
+  userId     String    @map("user_id")
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique @map("token_hash")
+  rememberMe Boolean   @default(false) @map("remember_me")
+  userAgent  String?   @map("user_agent")
+  ipAddress  String?   @map("ip_address")
+  expiresAt  DateTime  @map("expires_at")
+  revokedAt  DateTime? @map("revoked_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+// Append-only activity trail backing SRS §13 (System Activity Tracking).
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?  @map("actor_id")
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  metadata   Json     @default("{}")
+  ipAddress  String?  @map("ip_address")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+model Category {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  slug      String    @unique
+  isEnabled Boolean   @default(true) @map("is_enabled")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  articles  Article[]
+
+  @@map("categories")
+}
+
+model Tag {
+  id       String       @id @default(uuid())
+  name     String       @unique
+  articles ArticleTag[]
+
+  @@map("tags")
+}
+
+enum ArticleStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  PUBLISHED
+  SCHEDULED
+}
+
+model Article {
+  id               String        @id @default(uuid())
+  slug             String        @unique
+  headline         String
+  shortDescription String        @map("short_description")
+  contentRich      String        @map("content_rich")
+  featuredImageUrl String        @map("featured_image_url")
+  mediaUrls        Json          @default("[]") @map("media_urls")
+  status           ArticleStatus @default(DRAFT)
+
+  categoryId String   @map("category_id")
+  category   Category @relation(fields: [categoryId], references: [id])
+  authorId   String   @map("author_id")
+  author     User     @relation(fields: [authorId], references: [id])
+
+  location    String?
+  publishDate DateTime? @map("publish_date")
+
+  seoMeta Json @default("{}") @map("seo_meta")
+  metrics Json @default("{\"viewsCount\":0,\"readingTime\":0}")
+
+  feedbackNote String? @map("feedback_note")
+
+  tags ArticleTag[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([status, publishDate])
+  @@index([categoryId])
+  @@index([authorId])
+  @@map("articles")
+}
+
+model ArticleTag {
+  articleId String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  tagId     String
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, tagId])
+  @@index([tagId])
+  @@map("article_tags")
+}
+
+enum AdPlacement {
+  BANNER
+  SIDEBAR
+  POPUP
+}
+
+model Advertisement {
+  id                String      @id @default(uuid())
+  placementType     AdPlacement @map("placement_type")
+  assetUrl          String      @map("asset_url")
+  targetRedirectUrl String      @map("target_redirect_url")
+  scheduleStart     DateTime    @map("schedule_start")
+  scheduleEnd       DateTime    @map("schedule_end")
+  isActive          Boolean     @default(true) @map("is_active")
+  telemetry         Json        @default("{\"impressions\":0,\"clicks\":0}")
+
+  // Set once the FR-NOTIF-1 "expiring within 48h" alert has fired, so the
+  // sweep job never notifies the same ad twice.
+  expiryNotifiedAt DateTime? @map("expiry_notified_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([placementType, isActive])
+  @@map("advertisements")
+}
+
+// One conversation per reporter, shared by all Super Admins (RBAC: reporter
+// chats "with Admin", Super Admin has global read/write across conversations).
+model Conversation {
+  id            String    @id @default(uuid())
+  reporterId    String    @unique @map("reporter_id")
+  reporter      User      @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  lastMessageAt DateTime? @map("last_message_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  messages Message[]
+  reads    ConversationRead[]
+
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String       @map("conversation_id")
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String       @map("sender_id")
+  sender         User         @relation(fields: [senderId], references: [id])
+  body           String?
+  attachmentUrl  String?      @map("attachment_url")
+  attachmentType String?      @map("attachment_type")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+// Per-user "last read up to" marker (Slack-style), backing both unread badges
+// and read receipts without needing a row per message per recipient.
+model ConversationRead {
+  conversationId String       @map("conversation_id")
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId         String       @map("user_id")
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt     DateTime     @default(now()) @map("last_read_at")
+
+  @@id([conversationId, userId])
+  @@map("conversation_reads")
+}
+
+enum NotificationType {
+  REPORTER_PROVISIONED
+  ARTICLE_SUBMITTED
+  ARTICLE_APPROVED
+  ARTICLE_REJECTED
+  ARTICLE_PUBLISHED
+  CHAT_MESSAGE
+  AD_EXPIRING_SOON
+  PASSWORD_CHANGED
+  CONCURRENT_SESSION_DETECTED
+}
+
+// Backs FR-NOTIF-1 (in-app notifications). FR-NOTIF-2's email channel was
+// explicitly descoped for this build in favor of Socket.IO delivery — see
+// the Phase 8 approval note in the project history.
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String           @map("user_id")
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  body      String
+  link      String?
+  isRead    Boolean          @default(false) @map("is_read")
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}

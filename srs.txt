@@ -1,0 +1,410 @@
+# Software Requirements Specification (SRS)
+
+**Project:** Modern News Reporting & Publishing Platform
+
+**Document Version:** 1.0.0
+
+**Date:** July 13, 2026
+
+**Prepared By:** Senior Business Analyst & Solution Architect
+
+**Target Audience:** Engineering Team, UI/UX Designers, Product Owners, QA Engineers
+
+---
+
+## 1. Executive Summary
+
+This document outlines the architectural blueprint, functional dynamics, business workflows, and non-functional bounds of the Next.js-driven Modern News Reporting & Publishing Platform. The core imperative of this application is to deliver an enterprise-grade content management pipeline, bridging professional field journalism with real-time public distribution.
+
+The software eliminates operational friction in modern digital newsrooms by establishing an immutable governance layer for Super Admins, a feature-rich workspace for News Reporters, and an ultra-fast, search-engine-optimized, highly accessible distribution site for Public Users. Powered by a modern decoupling of a Next.js frontend and a resilient backend ecosystem, the system guarantees high-performance server-side rendering, rigorous security parameters, and modular scalability.
+
+---
+
+## 2. Project Overview
+
+### 2.1 Problem Statement
+
+Legacy news publishing platforms lack cohesive workflow orchestration, suffer from poor Core Web Vitals, and separate content delivery from internal collaborative environments. Journalists are forced to juggle disparate tools for media uploading, structural composition, and direct communication with editorial staff.
+
+Furthermore, generic content management systems often fail to support robust structural validation, custom advertisement matrices, granular Role-Based Access Control (RBAC), and fine-tuned Search Engine Optimization (SEO) management at scale. This creates operational bottlenecks, extends time-to-publish metrics, and diminishes end-user digital experiences.
+
+### 2.2 Project Objectives
+
+* **Decoupled & Modern Infrastructure:** Build a resilient, component-driven architecture using Next.js to provide optimized Server-Side Rendering (SSR) and Incremental Static Regeneration (ISR).
+* **Streamlined Editorial Pipeline:** Establish an automated, state-driven editorial workflow that links reporters and administrators with zero-latency communication.
+* **Optimized Discovery & Monetization:** Maximize platform reach via strict technical SEO enforcement and provide immediate financial returns through an internal advertisement rendering matrix.
+* **Enterprise-Grade Security:** Ensure absolute data integrity and mitigate malicious exploits via end-to-end type safety, rigorous API validation, and strong encryption standards.
+
+### 2.3 Scope of the Project
+
+* **In-Scope:**
+* Design and execution of the Next.js Responsive User Interfaces (Public App, Reporter Workspace, Admin Control Center).
+* Implementation of the decoupled API layer using Node.js/NestJS alongside a relational PostgreSQL storage engine.
+* Development of the real-time core systems: Messaging Module, Notification Hub, and Advertisement Scheduler.
+* Cloud asset provisioning pipeline via secure, presigned object storage.
+
+
+* **Out-of-Scope:**
+* Native Android/iOS application codebases (the web platform will feature responsive progressive layouts instead).
+* Automated automated translation engines for published text (localization is limited to raw multi-language entry input fields if configured).
+* Third-party dynamic programmatic ad network integrations (e.g., Google AdSense integration is excluded; all ads are managed through the internal advertisement portal).
+
+
+
+---
+
+## 3. User Roles & Permissions
+
+The platform enforces a strict Role-Based Access Control (RBAC) matrix. Every system resource access request must validate against these explicit assignments:
+
+| Resource / Action | Public User | News Reporter | Super Admin |
+| --- | --- | --- | --- |
+| Browse Articles / Search / Filter | Read | Read | Read |
+| Share Articles / Increment Views | Write | Write | Write |
+| Authenticate / Manage Profile | N/A | Read / Write | Read / Write |
+| Draft / Submit News Articles | N/A | Read / Write | Read / Write |
+| Edit Rejected Articles | N/A | Read / Write | N/A |
+| Chat via Internal Messaging | N/A | Read / Write (with Admin) | Read / Write (Global) |
+| Manage Reporter Accounts | N/A | N/A | Read / Write / Delete |
+| Editorial Action (Approve/Reject) | N/A | N/A | Read / Write |
+| Publish / Schedule News | N/A | N/A | Read / Write |
+| Manage Advertisement Inventory | N/A | N/A | Read / Write / Delete |
+| View System Reports / Audit Logs | N/A | N/A | Read |
+| Alter Platform Configurations | N/A | N/A | Read / Write |
+
+---
+
+## 4. Functional Requirements
+
+### 4.1 Authentication & Profile Module (FR-AUTH)
+
+* **FR-AUTH-1:** The platform must use NextAuth.js or JWT-driven state tracking to enforce secure user sessions.
+* **FR-AUTH-2:** News Reporters must log in using unique system-generated credentials provided by the Super Admin.
+* **FR-AUTH-3:** The system must enforce multi-factor authentication (MFA) for the Super Admin role upon accessing the administration control deck.
+* **FR-AUTH-4:** An account lockout protocol must trigger after 5 sequential invalid login attempts, disabling the account for 15 minutes.
+
+### 4.2 News Management Module (FR-NEWS)
+
+* **FR-NEWS-1:** Reporters must be able to create rich-text content using a block-style WYSIWYG editor supporting deep structural styling.
+* **FR-NEWS-2:** The creation engine must bind metadata parameters explicitly: Headline, Short Description, Full Rich Text Content, Featured Image, Media Galleries (Images/Videos), Category, Tags, Author, Location, and Status (`Draft`, `Pending_Approval`, `Approved`, `Rejected`, `Published`, `Scheduled`).
+* **FR-NEWS-3:** The system must dynamically compute SEO structural parameters, including explicit Slug generation, custom SEO Meta Titles, and SEO Meta Descriptions.
+* **FR-NEWS-4:** Super Admins must be able to change an article's status to `Approved` or `Rejected`, attach feedback notes for the reporter, and choose between immediate or scheduled publishing.
+
+### 4.3 Advertisement Module (FR-AD)
+
+* **FR-AD-1:** Super Admins must be able to create, configure, and manage dynamic advertisement instances categorized into structural placements: `Banner`, `Sidebar`, and `Popup`.
+* **FR-AD-2:** Ad campaigns must support absolute scheduling bound to `Start_Date_Time` and `End_Date_Time`.
+* **FR-AD-3:** The ad infrastructure must expose an automated operational toggle (`Enabled`/`Disabled`).
+* **FR-AD-4:** The middleware must log telemetry metrics for every unique render event (`Impressions`) and interaction event (`Clicks`) without collecting Personally Identifiable Information (PII).
+
+### 4.4 Messaging Module (FR-MSG)
+
+* **FR-MSG-1:** The system must provide an internal message routing network using WebSockets to facilitate communication between the Super Admin and Reporters.
+* **FR-MSG-2:** The chat module must support modern messaging features: real-time typography feedback, conversation history search, unread notification badges, and read receipts.
+* **FR-MSG-3:** The communication channel must support file attachments and image sharing up to 10 MB per payload via pre-validated S3 object pathways.
+
+### 4.5 Notification Module (FR-NOTIF)
+
+* **FR-NOTIF-1:** The platform must trigger synchronized in-app and email notifications for core system actions:
+* Reporter Account provisioning
+* Article submission, approval, rejection, or structural modification requests
+* Incoming chat messages
+* Approaching advertisement expirations (triggered 48 hours in advance)
+* Security events (password modifications, concurrent active sessions detected)
+
+
+* **FR-NOTIF-2:** In-app state broadcasts must connect to Firebase Cloud Messaging (FCM) to ensure immediate delivery across web targets.
+
+---
+
+## 5. Non-Functional Requirements
+
+### 5.1 Performance Requirements (NFR-PERF)
+
+* **NFR-PERF-1:** Public view routes built on Next.js must maintain a Lighthouse performance profile score $\ge 90$.
+* **NFR-PERF-2:** Global Content Delivery Networks (CDNs) must cache and distribute asset streams, keeping the Time to First Byte (TTFB) below 100 milliseconds.
+* **NFR-PERF-3:** High-volume read API paths must respond within 200 milliseconds under a concurrent transactional baseline of 5,000 requests per second.
+
+### 5.2 Scalability & Availability (NFR-SCALE)
+
+* **NFR-SCALE-1:** The runtime architecture must operate inside decoupled Docker environments capable of elastic horizontal auto-scaling based on CPU utilization thresholds exceeding $70\%$.
+* **NFR-SCALE-2:** Database environments must deploy a High-Availability write replica cluster alongside multiple localized read replicas.
+
+### 5.3 Accessibility & Compatibility (NFR-COMP)
+
+* **NFR-COMP-1:** All customer-facing public frontend routes must conform strictly to the Web Content Accessibility Guidelines (WCAG) 2.1 Level AA specifications.
+* **NFR-COMP-2:** Responsive rendering mechanics must maintain user experience parity across modern browser engines, including Chromium, WebKit, and Gecko frameworks.
+
+---
+
+## 6. Business Rules
+
+* **BR-1 (Unique Slugs):** Every single published news article must possess a globally unique identifier slug string. Attempting to generate a conflicting slug must automatically append a deterministic incremental checksum suffix.
+* **BR-2 (Publication Restrictions):** No news article can transition to a `Published` state unless its parent `Category` is active and the article is approved by an authenticated Super Admin account.
+* **BR-3 (Media Governance):** Media assets uploaded by a News Reporter remain hidden from public access networks until the associated article transitions into an active `Published` state.
+* **BR-4 (Ad Concurrency):** The rendering engine can only display one active `Popup` advertisement component per unique user session inside a 30-minute operational window.
+
+---
+
+## 7. Complete Workflow
+
+### 7.1 Narrative Step-by-Step Flow
+
+1. **Provisioning:** The Super Admin defines a new News Reporter identity inside the admin console, generating a secure initialization token.
+2. **Ingress:** The system fires an automated onboarding email containing the account credentials. The News Reporter logs into the platform and updates their password.
+3. **Composition:** The Reporter writes a news article, uploads high-resolution image galleries and video payloads, configures target metadata parameters, and submits it for review.
+4. **Verification:** The system processes the submission, marks it as `Pending_Approval`, and sends an immediate alert to the Super Admin panel.
+5. **Evaluation:** The Super Admin reviews the submission and chooses to **Approve**, **Reject**, or **Request Changes**.
+6. **Distribution Resolution:**
+* *Path A (Approved):* The article changes to `Published` or `Scheduled`. The Next.js generation pipeline revalidates the cache layer, and the content updates globally on the public site.
+* *Path B (Rejected/Changes Requested):* The article reverts to a `Draft`/`Rejected` status. The system sends a notification to the Reporter containing editorial feedback, opening the article for revision and resubmission.
+
+
+
+### 7.2 System Sequence Flow Diagram
+
+```
+[Reporter]              [Next.js App Layer]           [Backend API]            [Super Admin]
+    |                            |                          |                        |
+    |---- 1. Submit Article ---->|                          |                        |
+    |                             |---- 2. Post Payload ---->|                        |
+    |                            |                          |---- 3. Alert Admin --->|
+    |                            |                          |                        |
+    |                            |                          |<--- 4. Process Review -|
+    |                            |<--- 5. Notify Outcome ---|                        |
+    |<-- 6. Render Dashboard ----|                          |                        |
+
+```
+
+---
+
+## 8. System Architecture (High-Level)
+
+The platform uses a modern decoupled architecture designed for high availability and low latency:
+
+```
++---------------------------------------------------------------------------------+
+|                                 Next.js Frontend                                |
+|   +-----------------------+ +-----------------------+ +-----------------------+  |
+|   |  Public View Layer    | |  Reporter Dashboard   | |  Admin Control Panel  |  |
+|   |  (ISR / SSR / CDN)    | |  (CSR / Zustand / UI) | |  (CSR / Multi-Factor) |  |
+|   +-----------------------+ +-----------------------+ +-----------------------+  |
++----------------------------------------+----------------------------------------+
+                                         |  HTTPS REST / WebSockets
++----------------------------------------v----------------------------------------+
+|                            API Gateway Layer (Reverse Proxy)                    |
++----------------------------------------+----------------------------------------+
+                                         |  Load Balancing
++----------------------------------------v----------------------------------------+
+|                               Node.js / NestJS Backend                          |
+|   +-----------------------+ +-----------------------+ +-----------------------+  |
+|   |  Auth & RBAC Engine   | |   Core News Pipeline  | | Notification Broker |  |
+|   +-----------------------+ +-----------------------+ +-----------------------+  |
++-------------------+--------------------+--------------------+-------------------+
+                    |                    |                    |
++-------------------v---+        +-------v-------+        +---v-------------------+
+|  PostgreSQL Database  |        |  Redis Cache  |        |   AWS S3 Cloud Storage|
+| (Relational/Replicas) |        | (Session/WS)  |        | (Secure Asset Buckets)|
++-----------------------+        +---------------+        +-----------------------+
+
+```
+
+---
+
+## 9. Database Entities (ERD Description)
+
+The system enforces data integrity through a normalized PostgreSQL relational database schema. The relations are defined as follows:
+
+### 9.1 User Entity
+
+* `id`: UUID (Primary Key, Generated Clock-Sequence)
+* `email`: VARCHAR(255) (Unique, Indexed)
+* `password_hash`: VARCHAR(512) (Not Null)
+* `role`: ENUM ('SUPER_ADMIN', 'NEWS_REPORTER') (Not Null)
+* `profile_data`: JSONB (Stores metadata like avatar, biography, and localized tracking)
+* `is_active`: BOOLEAN (Default: True)
+* `created_at`: TIMESTAMP WITH TIME ZONE (Default: CURRENT_TIMESTAMP)
+
+### 9.2 Article Entity
+
+* `id`: UUID (Primary Key)
+* `slug`: VARCHAR(500) (Unique, Indexed)
+* `headline`: VARCHAR(255) (Not Null)
+* `short_description`: TEXT (Not Null)
+* `content_rich`: TEXT (Not Null)
+* `featured_image_url`: VARCHAR(2048) (Not Null)
+* `media_urls`: JSONB (Array storing structured media file paths)
+* `status`: ENUM ('DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'REJECTED', 'PUBLISHED', 'SCHEDULED')
+* `category_id`: UUID (Foreign Key linking to Category Entity)
+* `author_id`: UUID (Foreign Key linking to User Entity)
+* `location`: VARCHAR(255) (Nullable)
+* `publish_date`: TIMESTAMP WITH TIME ZONE (Nullable)
+* `seo_meta`: JSONB (Stores keys for `title`, `description`, and `keywords`)
+* `metrics`: JSONB (Stores keys for `views_count` and `reading_time`)
+* `created_at`: TIMESTAMP WITH TIME ZONE
+
+### 9.3 Category Entity
+
+* `id`: UUID (Primary Key)
+* `name`: VARCHAR(100) (Unique, Not Null)
+* `is_enabled`: BOOLEAN (Default: True)
+
+### 9.4 Advertisement Entity
+
+* `id`: UUID (Primary Key)
+* `placement_type`: ENUM ('BANNER', 'SIDEBAR', 'POPUP') (Not Null)
+* `asset_url`: VARCHAR(2048) (Not Null)
+* `target_redirect_url`: VARCHAR(2048) (Not Null)
+* `schedule_start`: TIMESTAMP WITH TIME ZONE (Not Null)
+* `schedule_end`: TIMESTAMP WITH TIME ZONE (Not Null)
+* `is_active`: BOOLEAN (Default: True)
+* `telemetry`: JSONB (Stores runtime tracking keys: `impressions`, `clicks`)
+
+---
+
+## 10. API Module Suggestions
+
+All endpoints use structural JSON requests and require standard Bearer Token authorization signatures for protected paths.
+
+### 10.1 Ingress & Administration Routing Gateway
+
+* `POST /api/v1/auth/login` - Authenticates system actors and returns session tokens.
+* `POST /api/v1/admin/reporters/provision` - Allows Super Admins to create new reporter accounts.
+* `PATCH /api/v1/admin/reporters/:id/status` - Toggles a reporter's system access state (`Disabled`/`Enabled`).
+
+### 10.2 News Management Pipeline
+
+* `GET /api/v1/public/articles` - Public route to fetch published articles. Supports filtering by `category`, `tags`, and text search.
+* `POST /api/v1/reporter/articles` - Allows reporters to create a new article payload.
+* `PUT /api/v1/reporter/articles/:id` - Allows reporters to modify an existing article draft or update a rejected submission.
+* `PATCH /api/v1/admin/articles/:id/review` - Updates an article's workflow state (`Approved`/`Rejected`) and appends feedback.
+
+### 10.3 Communication & Advertisement Utilities
+
+* `GET /api/v1/messages/rooms/:roomId` - Fetches conversation logs between an admin and a reporter.
+* `POST /api/v1/admin/advertisements` - Provisions a new advertisement layout profile.
+* `PATCH /api/v1/public/telemetry/ad/:id/interact` - Increments advertisement conversion click/impression counts.
+
+---
+
+## 11. Validation Rules
+
+The application uses dual-layer validation. The client frontend handles structural validation via Zod, while the backend API enforces business logic check validations using NestJS Class-Validators.
+
+### 11.1 Structural Form Controls
+
+* **Headline Strings:** Must be present, stripped of trailing whitespaces, and limited to a length between 10 and 255 characters.
+* **Asset Sizing:** Image assets are restricted to a maximum size of 5 MB. Allowed formats include `image/jpeg`, `image/png`, and `image/webp`. Video files are restricted to a maximum size of 100 MB and must be in `video/mp4` format.
+* **Target Metadata Uniformity:** Tags and categories must pass automated sanitization to remove special characters and convert letters to lowercase. This step filters out duplicates before saving to the database.
+
+### 11.2 Injection & Cross-Site Scripting (XSS) Defenses
+
+* **Input Sanitization:** Rich-text HTML inputs must pass through a strict sanitization library (e.g., DOMPurify or custom backend filters) to strip out malicious `<script>`, `<iframe>`, or inline `javascript:` execution targets.
+* **Parameter Protection:** All database interactions must use parameterized object-relational mappings (Prisma/TypeORM) to prevent SQL injection exploits.
+
+---
+
+## 12. Error Handling Strategy
+
+The system uses a unified error handling architecture to clean response structures, log detailed debugging information, and protect internal system details from being exposed to the client.
+
+```
++-------------------------------------------------------------------------+
+|                         Uncaught Runtime Exception                      |
++------------------------------------+------------------------------------+
+                                     | Catch Block
++------------------------------------v------------------------------------+
+|                        Global Exception Filter Layer                    |
++------------------------------------+------------------------------------+
+                                     | Intercept
+        +----------------------------+----------------------------+
+        |                                                         |
++-------v-------------------------+     +-------------------------v-------+
+|    Client Safe Transformation   |     |  System Level Telemetry |
+| - Apply HTTP Status Mappings    |     | - Write structured JSON |
+| - Strip Internal Stack Traces  |     |   logs into Datadog/Winston |
+| - Return standardized payload   |     | - Alert on 5XX errors   |
++---------------------------------+     +---------------------------------+
+
+```
+
+### 12.1 Standardized Error Payload Structure
+
+When an operation fails, the API must return a structured error response format:
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "The provided resource structural payload contains invalid entries.",
+    "timestamp": "2026-07-13T07:22:11.902Z",
+    "details": [
+      {
+        "field": "seo_meta.description",
+        "issue": "The value must be at least 50 characters long."
+      }
+    ]
+  }
+}
+
+```
+
+### 12.2 Mappings Table
+
+The API layer maps internal exceptions to standard HTTP status codes:
+
+| Exception Type | Target Code Status | Client Action Remedy |
+| --- | --- | --- |
+| `EntityNotFoundException` | 404 Not Found | Verify resource ID coordinates and resubmit. |
+| `InvalidCredentialsException` | 401 Unauthorized | Re-authenticate using valid user credentials. |
+| `PermissionDeniedException` | 403 Forbidden | Elevate session role privileges via administrator assignment. |
+| `PayloadTooLargeException` | 413 Payload Too Large | Compress asset files below the allowed size limit and retry. |
+| `DatabaseDeadlockException` | 500 Internal Error | The system automatically retries the request internally. |
+
+---
+
+## 13. Security Requirements
+
+* **Session Management:** Core authentication tokens must be stored in secure, `HttpOnly`, `SameSite=Strict`, encrypted cookies to prevent Cross-Site Scripting (XSS) and Session Hijacking.
+* **Data Protection in Transit:** All traffic must enforce Transport Layer Security (TLS 1.3) via global HTTPS routing rules. Any non-secure HTTP requests must automatically redirect to secure paths.
+* **Rate Limiting Governance:** Public API endpoints must be protected by a rate limiter, restricting clients to a maximum of 100 requests every 15 minutes per unique IP address.
+* **System Activity Tracking:** The platform must maintain read-only, append-only database logs to track sensitive actions, including administrative account creation, article status modifications, and changes to system permissions.
+
+---
+
+## 14. Acceptance Criteria
+
+### 14.1 User Story 1: Reporter Content Submission Pipeline
+
+> **As an** authenticated News Reporter,
+> **I want to** submit a media-rich news article draft for editorial review,
+> **So that** it can be audited and published to the public portal.
+
+* **Scenario: Successful Article Ingestion Processing**
+* *Given* that the News Reporter has filled out all mandatory fields in the creation dashboard, attached a valid featured image (< 5 MB), and written an article body;
+* *When* they click the "Submit for Review" control trigger;
+* *Then* the system must validate the input payload structure, save the database record with a status of `Pending_Approval`, upload the media assets to secure storage, and send a notification to the Super Admin workspace within 2 seconds.
+
+
+
+### 14.2 User Story 2: Super Admin Editorial Content Verification
+
+> **As an** authenticated Super Admin,
+> **I want to** evaluate submitted news articles and approve them,
+> **So that** they immediately become visible on the public web app.
+
+* **Scenario: Immediate Article Publication Execution**
+* *Given* that an article record exists in the system with a status of `Pending_Approval`;
+* *When* the Super Admin clicks the "Approve and Publish Now" button;
+* *Then* the system must change the article status to `Published`, set the `publish_date` to the current system time, trigger a Next.js cache revalidation to refresh the public site, and notify the reporter that their article is live.
+
+
+
+---
+
+## 15. Future Enhancements
+
+* **Automated Content Translation Framework:** Integrating artificial intelligence models to automatically translate published articles into multiple regional languages.
+* **Smart Video Transcoding Workers:** Implementing automated backend video processing tasks that transcode uploaded video files into adaptive streaming formats (such as HLS/DASH) to optimize playback across varied mobile network speeds.
+* **Interactive Community Engagement Layer:** Building a moderated user discussion module that allows verified readers to comment on articles and interact beneath published stories.
